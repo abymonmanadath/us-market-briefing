@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>US Market Briefing — Full Report | 02 Apr 2026</title>
+<meta name="description" content="Comprehensive US pre-market briefing with indices, technicals, bonds, sectors, commodities, news and verdict." />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#030712;color:#e5e7eb;line-height:1.5;min-height:100vh}
+a{color:#60a5fa;text-decoration:underline}
+/* Utility classes */
+.g{color:#34d399}.r{color:#f87171}.a{color:#fbbf24}.w{color:#fff}.dim{color:#9ca3af}.xs{font-size:.75rem}.sm{font-size:.875rem}.b{font-weight:700}
+.card{background:rgba(31,41,55,.5);border:1px solid #374151;border-radius:.75rem;padding:1rem;margin-bottom:.75rem}
+.card-blue{background:rgba(30,58,138,.15);border-color:#1e3a5f}
+.card-amber{background:rgba(120,53,15,.15);border-color:#92400e}
+.card-red{background:rgba(127,29,29,.15);border-color:#7f1d1d}
+.row{display:flex;justify-content:space-between;align-items:flex-start;padding:.375rem 0;border-bottom:1px solid rgba(55,65,81,.5)}
+.row:last-child{border-bottom:none}
+.row-label{color:#9ca3af;font-size:.875rem;min-width:7rem;flex-shrink:0}
+.row-val{text-align:right;font-size:.875rem}
+.tag{display:inline-block;font-size:.6875rem;padding:.125rem .5rem;border-radius:.25rem;border:1px solid}
+.tag-green{background:rgba(6,78,59,.4);color:#6ee7b7;border-color:#065f46}
+.tag-red{background:rgba(127,29,29,.4);color:#fca5a5;border-color:#7f1d1d}
+.tag-amber{background:rgba(120,53,15,.4);color:#fcd34d;border-color:#92400e}
+.tag-gray{background:#1f2937;color:#d1d5db;border-color:#4b5563}
+.tag-blue{background:rgba(30,58,138,.4);color:#93c5fd;border-color:#1e40af}
+.section-title{font-size:.8rem;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em;margin:.75rem 0 .5rem;padding:0}
+.section-title:first-child{margin-top:0}
+.src{font-size:.7rem;color:#4b5563;font-style:italic;margin-top:.25rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-bottom:1rem}
+.tab-btn{padding:.375rem .75rem;border-radius:9999px;font-size:.75rem;font-weight:500;border:none;cursor:pointer;transition:all .2s}
+.tab-btn-inactive{background:#1f2937;color:#9ca3af}
+.tab-btn-inactive:hover{background:#374151;color:#e5e7eb}
+.tab-btn-active{background:#2563eb;color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.panel{max-width:42rem;margin:0 auto}
+.ohlc-box{background:#111827;border-radius:.5rem;padding:.5rem;text-align:center}
+.ohlc-label{font-size:.7rem;color:#6b7280}
+.ohlc-val{font-weight:700;color:#fff;font-size:.875rem}
+.pivot-row{display:flex;align-items:center;gap:.5rem;padding:.375rem 0;border-bottom:1px solid rgba(55,65,81,.3)}
+.pivot-row:last-child{border-bottom:none}
+.pivot-label{width:2.5rem;font-size:.75rem;font-weight:700;font-family:monospace}
+.pivot-line{flex:1;height:1px;background:#374151}
+.pivot-val{font-weight:700;font-family:monospace;font-size:.875rem}
+.pivot-desc{font-size:.7rem;color:#6b7280;width:14rem;text-align:right}
+.oi-box{border-radius:.5rem;padding:.75rem}
+.oi-red{background:rgba(127,29,29,.1);border:1px solid rgba(127,29,29,.3)}
+.oi-green{background:rgba(6,78,59,.1);border:1px solid rgba(6,78,59,.3)}
+table{width:100%;font-size:.875rem;border-collapse:collapse}
+th{text-align:right;padding:.5rem .25rem;color:#6b7280;font-weight:400;border-bottom:1px solid #374151}
+th:first-child{text-align:left}
+td{padding:.5rem .25rem;border-bottom:1px solid rgba(55,65,81,.4)}
+td:first-child{color:#d1d5db}
+.news-item{margin-bottom:.75rem}
+.news-header{display:flex;align-items:center;gap:.5rem;margin-bottom:.375rem}
+.footer{max-width:42rem;margin:1.5rem auto 0;padding-top:1rem;border-top:1px solid #1f2937;text-align:center}
+@media(max-width:640px){
+  .grid4{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+  .pivot-desc{display:none}
+  .tabs{gap:.25rem}
+  .tab-btn{padding:.3rem .5rem;font-size:.65rem}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState} = React;
+
+const TABS = ["Opening Brief","Global Context","US Levels","Bonds & Rates","Sectors","Commodities & Crypto","News","Verdict"];
+
+function V({v, pct, suffix=""}) {
+  const c = pct > 0 ? "g" : pct < 0 ? "r" : "a";
+  const arr = pct > 0 ? "\u25B2" : pct < 0 ? "\u25BC" : "\u2014";
+  return <span className={`b ${c}`}>{v}{suffix} <span className="sm">({pct > 0 ? "+" : ""}{pct.toFixed(2)}% {arr})</span></span>;
+}
+
+function Tag({children, color="gray"}) {
+  return <span className={`tag tag-${color}`}>{children}</span>;
+}
+
+function Row({label, children}) {
+  return <div className="row"><span className="row-label">{label}</span><div className="row-val">{children}</div></div>;
+}
+
+function SectionTitle({children}) {
+  return <h3 className="section-title">{children}</h3>;
+}
+
+function Src({name, url}) {
+  return <div className="src">Source: <a href={url} target="_blank" rel="noopener noreferrer">{name}</a></div>;
+}
+
+/* ─── TAB 1 ─── */
+function OpeningBrief() {
+  return <>
+    <div className="card">
+      <p className="sm" style={{color:"#d1d5db"}}>S&P 500 closed near flat at <strong className="a">6,582.68</strong> on Wednesday, with mixed sentiment as Fed rate outlook shifted toward a possible hike instead of a cut.</p>
+      <p className="sm" style={{color:"#d1d5db",marginTop:".25rem"}}>Market is closed Friday (Good Friday) — next session Monday April 6. US added 178,000 jobs, beating estimates, supporting a strong labor market outlook.</p>
+      <p className="sm" style={{color:"#d1d5db",marginTop:".25rem"}}>Global driver: Iran tensions pushing crude oil 7-11% higher. Energy stocks benefiting, but transport and consumer under pressure. VIX at 23.87 signals elevated concern.</p>
+      <p className="sm" style={{color:"#d1d5db",marginTop:".25rem"}}>Overall bias remains cautious with tech and cyclicals under pressure while energy and real estate are rotating higher.</p>
+    </div>
+    <div className="card">
+      <SectionTitle>Key Indices — Last Close (02 Apr 2026)</SectionTitle>
+      <Row label="S&P 500"><div><V v="6,582.68" pct={0.11}/> <Tag color="green">Prev Close</Tag></div><Src name="TradingView" url="https://www.tradingview.com"/></Row>
+      <Row label="Dow Jones"><div><V v="46,504.67" pct={-0.13}/> <Tag color="green">Prev Close</Tag></div><Src name="TradingView" url="https://www.tradingview.com"/></Row>
+      <Row label="Nasdaq 100"><div><V v="24,045.53" pct={0.11}/> <Tag color="green">Prev Close</Tag></div><Src name="TradingView" url="https://www.tradingview.com"/></Row>
+      <Row label="Russell 2000"><div><V v="2,530.04" pct={0.70}/> <Tag color="green">Prev Close</Tag></div><Src name="TradingView" url="https://www.tradingview.com"/></Row>
+      <Row label="VIX (Fear Index)"><div><span className="b a">23.87</span> <span className="sm a">(-2.69% &#9660;)</span> <Tag color="amber">ELEVATED</Tag></div><Src name="TradingView" url="https://www.tradingview.com"/></Row>
+    </div>
+    <div className="card" style={{background:"rgba(31,41,55,.3)"}}>
+      <p className="xs dim"><strong>VIX Guide:</strong> Below 15 = calm market &middot; 15–20 = normal &middot; 20–25 = elevated concern &middot; Above 25 = high fear &middot; Current 23.87 = elevated but not panic</p>
+    </div>
+  </>;
+}
+
+/* ─── TAB 2 ─── */
+function GlobalContext() {
+  const sections = [
+    {title:"International Indices", data:[
+      {n:"India Nifty",v:"22,713",c:0.15,w:"+0.61%"},
+      {n:"DAX (Europe)",v:"23,168",c:-0.56,w:"+1.88%"},
+      {n:"Hang Seng (HK)",v:"25,117",c:-0.70,w:"-0.60%"},
+      {n:"Nikkei (Japan)",v:"53,123",c:1.26,w:"-0.22%"},
+      {n:"Shanghai (China)",v:"3,880",c:-1.00,w:"+0.73%"}
+    ]},
+    {title:"US Equity Week Review", data:[
+      {n:"S&P 500 Weekly",v:"+0.41%",c:0.41,w:"Relief rally after prior week selloff"},
+      {n:"Nasdaq Weekly",v:"+0.55%",c:0.55,w:"Tech moderately better"},
+      {n:"Dow Weekly",v:"+0.35%",c:0.35,w:"Large cap financials mixed"}
+    ]}
+  ];
+  return <>
+    {sections.map(s => <div className="card" key={s.title}>
+      <SectionTitle>{s.title}</SectionTitle>
+      {s.data.map(d => <Row key={d.n} label={d.n}><div><span className={d.c > 0 ? "b g" : d.c < 0 ? "b r" : "b a"}>{d.v}</span> <span className="dim xs">{d.w}</span></div></Row>)}
+    </div>)}
+    <div className="card" style={{background:"rgba(31,41,55,.3)"}}>
+      <p className="sm"><strong className="a">Global Mood: Mixed</strong></p>
+      <p className="xs dim" style={{marginTop:".25rem"}}>US markets showing resilience on strong jobs data. Europe flat. Asia weak on China slowdown fears. Crude oil surge dominates sentiment globally — geopolitical risk premium building.</p>
+    </div>
+  </>;
+}
+
+/* ─── TAB 3 ─── */
+function USLevels() {
+  return <>
+    <div className="card">
+      <SectionTitle>S&P 500 OHLC (02 Apr 2026)</SectionTitle>
+      <div className="grid4">
+        {[["Open","6,512.61"],["High","6,601.91"],["Low","6,474.94"],["Close","6,582.68"]].map(([l,v])=>
+          <div key={l} className="ohlc-box"><div className="ohlc-label">{l}</div><div className="ohlc-val">{v}</div></div>
+        )}
+      </div>
+      <p className="xs dim" style={{marginTop:".5rem"}}><strong>Candle:</strong> Spinning top — shows indecision and uncertainty. Closed in the middle of the day range. Continuation likely — watch for breakout direction.</p>
+      <Src name="TradingView / Yahoo Finance" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Moving Averages &amp; Technicals</SectionTitle>
+      {[
+        {n:"EMA 10",l:"6,539.68",m:"Short-term trend is bearish — S&P 500 just below its 10-day EMA."},
+        {n:"SMA 50",l:"6,783.63",m:"Medium-term weak — S&P 500 is 2.9% below 50 DMA, testing intermediate support."},
+        {n:"SMA 200",l:"6,644.60",m:"Long-term bullish but vulnerable — S&P 500 is 0.9% below 200 DMA. Key technical line."}
+      ].map(ma => <div key={ma.n} style={{padding:".5rem 0",borderBottom:"1px solid rgba(55,65,81,.4)"}}>
+        <div style={{display:"flex",justifyContent:"space-between"}}><span className="sm" style={{color:"#d1d5db"}}>{ma.n}</span><span className="b w">{ma.l}</span></div>
+        <p className="xs dim">S&P 500 is <span className="r">below</span> — {ma.m}</p>
+      </div>)}
+      <Src name="TradingView" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>RSI &amp; Signals</SectionTitle>
+      <Row label="RSI (14)"><span className="b a">46.18</span></Row>
+      <p className="xs dim">Neutral zone (30-70). Not overbought or oversold. Momentum is balanced but leaning slightly bearish.</p>
+      <Row label="MA Signal (Composite)"><span className="b r">-0.53 (Sell)</span></Row>
+      <Row label="Oscillator Signal"><span className="b a">+0.09 (Neutral)</span></Row>
+      <p className="xs dim" style={{marginTop:".25rem"}}>Mixed technical signals — Moving Average favors sellers, but momentum oscillator is neutral. Waiting for confirmation.</p>
+      <Src name="TradingView" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Pivot Levels (04 Apr 2026)</SectionTitle>
+      {[
+        ["R2","6,680.15","Strong resistance zone","r"],
+        ["R1","6,631.42","First resistance — watch for sellers","a"],
+        ["PP","6,553.18","Pivot point — daily balance","w"],
+        ["S1","6,504.45","First support — initial buying zone","a"],
+        ["S2","6,426.21","Strong support — major confluence","g"]
+      ].map(([lbl,val,desc,c])=>
+        <div key={lbl} className="pivot-row">
+          <span className={`pivot-label ${c}`}>{lbl}</span>
+          <div className="pivot-line"/>
+          <span className={`pivot-val ${c}`}>{val}</span>
+          <span className="pivot-desc" dangerouslySetInnerHTML={{__html:desc}}/>
+        </div>
+      )}
+      <p className="xs dim" style={{marginTop:".5rem"}}>Calculated from OHLC using classic pivot formula.</p>
+      <Src name="Calculated from OHLC" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Top Large-Cap Gainers (02 Apr)</SectionTitle>
+      {[["INTC (Intel)","+4.89%"],["SPOT (Spotify)","+4.03%"],["GLW (Corning)","+3.89%"],["AMD","+3.47%"],["NFLX (Netflix)","+3.25%"]].map(([s,c])=>
+        <div key={s} className="row"><span className="sm" style={{color:"#d1d5db"}}>{s}</span><span className="b g">{c} &#9650;</span></div>
+      )}
+      <SectionTitle>Top Large-Cap Losers (02 Apr)</SectionTitle>
+      {[["TSLA (Tesla)","-5.42%"],["GE (General Electric)","-3.94%"],["ARM","-3.84%"],["BMY (Bristol Myers)","-3.45%"],["ABBV (AbbVie)","-2.86%"]].map(([s,c])=>
+        <div key={s} className="row"><span className="sm" style={{color:"#d1d5db"}}>{s}</span><span className="b r">{c} &#9660;</span></div>
+      )}
+      <Src name="TradingView" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Weekly Performance</SectionTitle>
+      <Row label="S&P 500"><span className="b g">+0.41% (W) &middot; -3.20% (M) &#9660;</span></Row>
+      <Row label="Dow Jones"><span className="b g">+0.35% (W) &middot; -4.10% (M) &#9660;</span></Row>
+      <Row label="Nasdaq 100"><span className="b g">+0.55% (W) &middot; -1.84% (M) &#9660;</span></Row>
+      <Row label="Russell 2000"><span className="b g">+0.52% (W) &middot; -3.20% (M) &#9660;</span></Row>
+      <Src name="TradingView" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>52-Week Highs &amp; Lows</SectionTitle>
+      <Row label="S&P 500 52w High"><span className="b">7,002.28</span></Row>
+      <Row label="S&P 500 52w Low"><span className="b">4,835.04</span></Row>
+      <p className="xs dim" style={{marginTop:".5rem"}}>Current level 6,582.68 is 6% below all-time high but 35.9% above 52-week low. Market in upper half of yearly range.</p>
+      <Src name="TradingView" url="https://www.tradingview.com"/>
+    </div>
+  </>;
+}
+
+/* ─── TAB 4 ─── */
+function BondsRates() {
+  return <>
+    <div className="card">
+      <SectionTitle>US Treasury Yield Curve (02 Apr 2026)</SectionTitle>
+      <table>
+        <thead><tr><th style={{textAlign:"left"}}>Maturity</th><th>Yield</th><th>Daily Chg</th><th>Weekly Chg</th></tr></thead>
+        <tbody>
+          {[
+            ["US 2-Year","3.805%","-0.00%","-2.44%"],
+            ["US 10-Year","4.309%","-0.28%","-0.85%"],
+            ["US 30-Year","4.880%","-0.49%","-0.61%"]
+          ].map(([mat,yield_,day,wk])=>
+            <tr key={mat}><td>{mat}</td><td style={{textAlign:"right"}} className="b">{yield_}</td><td style={{textAlign:"right"}} className="b r">{day}</td><td style={{textAlign:"right"}} className="b">{wk}</td></tr>
+          )}
+        </tbody>
+      </table>
+      <p className="xs dim" style={{marginTop:".5rem"}}>All yields declining — flight to safety on geopolitical tensions. Steepening curve (30Y stronger decline).</p>
+      <Src name="Bloomberg / US Treasury" url="https://www.treasury.gov"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>2Y-10Y Spread &amp; Interpretation</SectionTitle>
+      <Row label="2Y-10Y Spread"><span className="b g">+0.504%</span></Row>
+      <p className="xs dim">Positive (upward sloping) — Normal curve. Indicates stable economic expectations (not recession fears).</p>
+      <Row label="What it means"><span className="sm dim">When flat/negative = recession warning. Currently: Economic outlook still intact, though Fed hiking risks remain.</span></Row>
+      <Src name="CME FedWatch / St. Louis Fed" url="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Dollar Index &amp; Major Pairs</SectionTitle>
+      <Row label="DXY (Dollar Index)"><div><V v="100.19" pct={0.17}/> <span className="dim xs">Wk: +0.31%</span></div><Src name="TradingView" url="https://www.tradingview.com"/></Row>
+      <Row label="EUR/USD"><div><V v="1.1513" pct={-0.22}/> <span className="dim xs">Wk: -0.11%</span></div><Src name="TradingView" url="https://www.tradingview.com"/></Row>
+      <Row label="USD/JPY"><div><V v="159.51" pct={-0.05}/> <span className="dim xs">Wk: -0.18%</span></div><Src name="TradingView" url="https://www.tradingview.com"/></Row>
+      <p className="xs dim" style={{marginTop:".5rem"}}>Dollar slightly firmer, Euro weak. Yen stable. Capital flows remain cautious.</p>
+      <Src name="TradingView" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Fed Rate Outlook (as of Apr 2, 2026)</SectionTitle>
+      <div style={{background:"rgba(120,53,15,.15)",borderRadius:".5rem",padding:".75rem",border:"1px solid #92400e"}}>
+        <p className="sm" style={{color:"#fcd34d"}}><strong>Shift Alert:</strong> Markets now pricing a possible rate HIKE instead of a cut — reaction to strong jobs data and elevated inflation.</p>
+        <p className="xs dim" style={{marginTop:".5rem"}}>2-year yield rising suggests market is adding rate hike probability. This creates headwinds for growth stocks and high-yield bonds.</p>
+      </div>
+      <Src name="CME FedWatch / Bloomberg" url="https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>What Higher Rates Mean for Equities</SectionTitle>
+      <p className="sm dim" style={{color:"#d1d5db",lineHeight:"1.6"}}>Higher bond yields make fixed income more attractive — equity valuations compress. Growth stocks (high multiples) suffer more than value stocks (mature, cash-generative). Fed policy uncertainty adds volatility.</p>
+      <p className="xs" style={{color:"#6b7280",marginTop:".25rem",fontStyle:"italic"}}>Monitor 10Y yield — above 4.5% would signal stronger recession risk.</p>
+    </div>
+  </>;
+}
+
+/* ─── TAB 5 ─── */
+function Sectors() {
+  const sectors = [
+    {n:"XLRE (Real Estate)",d:"+1.61%",w:"+3.53%",m:"-3.93%",c:"g"},
+    {n:"XLK (Technology)",d:"+0.80%",w:"+0.60%",m:"-0.27%",c:"g"},
+    {n:"XLU (Utilities)",d:"+0.50%",w:"+2.43%",m:"-0.77%",c:"g"},
+    {n:"XLE (Energy)",d:"+0.47%",w:"-2.34%",m:"+3.25%",c:"g"},
+    {n:"XLP (Staples)",d:"+0.53%",w:"+0.50%",m:"-7.31%",c:"g"},
+    {n:"XLF (Financials)",d:"+0.18%",w:"+0.86%",m:"-1.51%",c:"a"},
+    {n:"XLB (Materials)",d:"-0.10%",w:"+2.94%",m:"-2.44%",c:"r"},
+    {n:"XLC (Comms)",d:"+0.41%",w:"+0.99%",m:"-3.90%",c:"g"},
+    {n:"XLI (Industrials)",d:"-0.40%",w:"+0.02%",m:"-6.96%",c:"r"},
+    {n:"XLV (Healthcare)",d:"-0.62%",w:"+0.73%",m:"-6.29%",c:"r"},
+    {n:"XLY (Discretionary)",d:"-1.50%",w:"-1.73%",m:"-4.38%",c:"r"}
+  ];
+  const topUp = sectors.sort((a,b) => parseFloat(b.w) - parseFloat(a.w))[0];
+  const topDn = sectors.sort((a,b) => parseFloat(a.w) - parseFloat(b.w))[0];
+  return <>
+    <div className="card">
+      <SectionTitle>All 11 SPDR Sectors — Ranked by Weekly %</SectionTitle>
+      <table>
+        <thead><tr><th style={{textAlign:"left"}}>Sector</th><th>Day</th><th>Week</th><th>Month</th></tr></thead>
+        <tbody>
+          {sectors.sort((a,b) => parseFloat(b.w) - parseFloat(a.w)).map(s=>
+            <tr key={s.n}><td>{s.n}</td><td style={{textAlign:"right"}} className={`b ${s.c}`}>{s.d}</td><td style={{textAlign:"right"}} className={`b ${s.c}`}>{s.w}</td><td style={{textAlign:"right"}} className="b r">{s.m}</td></tr>
+          )}
+        </tbody>
+      </table>
+      <Src name="TradingView" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Sector Leadership</SectionTitle>
+      <Row label="Best Week"><div><span className="sm" style={{color:"#d1d5db"}}>{topUp.n}</span><span className="b g"> {topUp.w} ↑</span></div></Row>
+      <p className="xs dim">Real Estate benefiting from rate relief expectations and inflation hedging into commodities.</p>
+      <Row label="Worst Week"><div><span className="sm" style={{color:"#d1d5db"}}>{topDn.n}</span><span className="b r"> {topDn.w} ↓</span></div></Row>
+      <p className="xs dim">Discretionary hit by consumer pressure and crude spike. Energy up on Iran tensions but momentum fading.</p>
+      <p className="sm" style={{color:"#d1d5db",marginTop:".5rem"}}><strong>Money Flow:</strong> Rotating into defensive (utilities, staples, real estate) and energy. Exiting discretionary and industrials. Tech mixed on Fed concerns.</p>
+      <Src name="TradingView" url="https://www.tradingview.com"/>
+    </div>
+  </>;
+}
+
+/* ─── TAB 6 ─── */
+function CommoditiesCrypto() {
+  const comms = [
+    {n:"Gold",v:"$4,676.94",c:-1.72,w:"+3.34%",note:"Safe haven demand strong despite slight daily pullback. Geopolitical premium building.",u:""},
+    {n:"Silver",v:"$73.03",c:-2.67,w:"+2.45%",note:"Industrial demand softening but safe haven flows intact. Profit-taking on weekly gains.",u:""},
+    {n:"WTI Crude",v:"$111.54",c:11.41,w:"+19.54%",note:"Surged 11.4% on Iran tensions. Trump warning of war lasting 2-3 weeks. Supply risk premium.","u:"/bbl"},
+    {n:"Brent Crude",v:"$109.03",c:7.78,w:"+2.65%",note:"Brent also up but less volatile than WTI. 2-3 week war scenario is driving prices higher.",u:"/bbl"},
+    {n:"Bitcoin",v:"$67,198",c:-0.14,w:"+1.32%",note:"Stable amid broader uncertainty. Crypto showing resilience. Fed policy still relevant.",u:""}
+  ];
+  return <>
+    <div className="card">
+      <SectionTitle>Commodities &amp; Crypto</SectionTitle>
+      {comms.map(c=><div key={c.n} style={{padding:".5rem 0",borderBottom:"1px solid rgba(55,65,81,.4)"}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <span className="sm" style={{color:"#d1d5db",fontWeight:500}}>{c.n}</span>
+          <V v={c.v} pct={c.c} suffix={c.u}/>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:".25rem"}}>
+          <span className="xs dim">Week: {c.w}</span><Tag>Prev Close: 02 Apr</Tag>
+        </div>
+        <p className="xs dim" style={{marginTop:".25rem"}}>{c.note}</p>
+      </div>)}
+      <Src name="TradingView / Bloomberg" url="https://www.tradingview.com"/>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Energy Impact on Markets</SectionTitle>
+      <p className="sm dim" style={{color:"#d1d5db"}}><strong className="r">Oil at $109+ is a headwind:</strong></p>
+      <ul style={{fontSize:".875rem",color:"#d1d5db",marginLeft:"1rem",marginTop:".5rem"}}>
+        <li>Airlines, transportation hurt by fuel costs</li>
+        <li>Consumer spending pressure from gas prices</li>
+        <li>Inflation concerns for Fed policy</li>
+        <li>Energy sector (XLE) outperforming on higher prices</li>
+      </ul>
+      <p className="xs dim" style={{marginTop:".75rem"}}>Duration matters: If war lasts only 2-3 weeks, oil may pull back sharply.</p>
+    </div>
+
+    <div className="card">
+      <SectionTitle>Safe Haven Flows (This Week)</SectionTitle>
+      <Row label="Gold"><span className="b g">Up 3.34% (week) — safe haven demand strong</span></Row>
+      <Row label="US Treasuries"><span className="b g">Yields falling — capital seeking safety</span></Row>
+      <Row label="Dollar"><span className="b">Slightly up — flight to safety</span></Row>
+      <p className="xs dim" style={{marginTop:".5rem"}}>Geopolitical premium is in. Capital is moving toward safe assets. Risk-off sentiment prevailing.</p>
+    </div>
+  </>;
+}
+
+/* ─── TAB 7 ─── */
+function News() {
+  const items = [
+    {tag:"GLOBAL",color:"red",what:"Trump says Iran war will last 2-3 more weeks — crude surges 7-11%.",impact:"WTI +11.4%, Brent +7.8%. Energy stocks rally but transport & consumer spending pressured. Supply risk premium building.",url:"https://www.thestreet.com/latest-news/stock-market-today-apr-2-2026-updates",time:"02 Apr 2026",source:"TheStreet"},
+    {tag:"MACRO",color:"green",what:"US added 178,000 jobs (beat estimates), unemployment holds steady.",impact:"Strong labor market supports consumer spending but delays Fed rate cuts. May increase hike odds instead. Mixed signal for equities.",url:"https://www.cnbc.com/2026/04/01/stock-market-today-live-updates.html",time:"02 Apr 2026",source:"CNBC"},
+    {tag:"MACRO",color:"amber",what:"Fed rate outlook shifting — markets now pricing possible hike instead of cut.",impact:"Bond yields rising, growth stocks under pressure. Tech and high-multiple names most vulnerable. Flight to safety active.",url:"https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html",time:"02 Apr 2026",source:"CME FedWatch"},
+    {tag:"DOMESTIC",color:"green",what:"Weekly gains — S&P 500 +0.41%, Nasdaq +0.55%, Dow +0.35% for the week.",impact:"Relief rally after prior week's selloff. VIX still elevated at 23.87 — fear not gone. Consolidation range forming.",url:"https://www.thestreet.com/latest-news/stock-market-today-apr-2-2026-updates",time:"02 Apr 2026",source:"TheStreet"},
+    {tag:"SECTOR",color:"amber",what:"Real estate (+1.6%) and tech (+0.8%) led gains; discretionary (-1.5%) lagged.",impact:"Defensive rotation continuing. Rate-sensitive sectors recovering on yield decline. Money moving from growth to value.",url:"https://www.tradingview.com",time:"02 Apr 2026",source:"TradingView"},
+    {tag:"ALERT",color:"red",what:"Markets closed Friday April 3 for Good Friday. Next session: Monday April 6.",impact:"Long weekend — manage position risk. Gap risk over Easter weekend. Asia session closed Saturday & Sunday.",url:"https://www.nyse.com/trade/hours-calendars",time:"02 Apr 2026",source:"NYSE"}
+  ];
+  return <>
+    {items.map((n,i)=><div key={i} className="card">
+      <div className="news-header"><Tag color={n.color}>{n.tag}</Tag><span className="xs dim">{n.time} &middot; {n.source}</span></div>
+      <p className="sm" style={{color:"#e5e7eb"}}>{n.what}</p>
+      <p className="xs dim" style={{marginTop:".25rem"}}>Impact: {n.impact}</p>
+      <a href={n.url} target="_blank" rel="noopener noreferrer" className="xs" style={{marginTop:".25rem",display:"inline-block"}}>Read the full article &rarr;</a>
+    </div>)}
+  </>;
+}
+
+/* ─── TAB 8 ─── */
+function Verdict() {
+  return <>
+    <div className="card card-amber">
+      <SectionTitle>Today's Outlook (Next Session: 06 Apr)</SectionTitle>
+      <p className="sm" style={{color:"#e5e7eb"}}>Market is expected to <strong className="a">open cautiously lower</strong>, bias <strong className="a">neutral to slightly bearish</strong>.</p>
+      <div style={{marginTop:".75rem"}}>
+        <Row label="Key S&P Level"><span className="b w">6,550 (Pivot Point)</span></Row>
+        <Row label="If holds"><span className="sm" style={{color:"#d1d5db"}}>S&P may consolidate 6,500-6,600 range. Energy volatility continues. Watch crude.</span></Row>
+        <Row label="If breaks"><span className="sm" style={{color:"#d1d5db"}}>Weakness toward 6,504 (S1) or 6,426 (S2). VIX may spike above 25.</span></Row>
+      </div>
+    </div>
+    <div className="card card-amber">
+      <SectionTitle>This Week's Outlook</SectionTitle>
+      <p className="sm" style={{color:"#e5e7eb"}}>Market is expected to <strong className="r">remain range-bound</strong>, bias <strong className="a">neutral with upside bias</strong>.</p>
+      <div style={{marginTop:".75rem"}}>
+        <Row label="Key S&P Level"><span className="b w">6,550-6,650 (Trading range)</span></Row>
+        <Row label="If holds"><span className="sm" style={{color:"#d1d5db"}}>Consolidation likely. Earnings season starting. Earnings resilience could support bounce.</span></Row>
+        <Row label="If breaks lower"><span className="sm" style={{color:"#d1d5db"}}>Correction toward 6,400-6,300. Key support test on Fed/recession fears.</span></Row>
+      </div>
+      <div style={{marginTop:".75rem",display:"flex",alignItems:"center",gap:".5rem"}}>
+        <span className="sm dim">Confidence:</span><Tag color="amber">Medium</Tag>
+      </div>
+    </div>
+    <div className="card">
+      <SectionTitle>What This Means Overall</SectionTitle>
+      <p className="sm" style={{color:"#d1d5db",lineHeight:"1.6"}}>The US market is navigating competing forces: strong labor data (positive) vs. rising Fed hike odds (negative) vs. Iran tensions & oil surge (mixed). S&P 500 is holding above its 200-day moving average (6,644) but remains below the 50-day (6,783). Volatility is elevated (VIX 23.87) but not panic levels.</p>
+      <p className="sm" style={{color:"#d1d5db",lineHeight:"1.6",marginTop:".5rem"}}>Watch three things closely: (1) Oil prices and Iran war developments, (2) Fed guidance and inflation data, (3) Earnings season starting — will corporates hold margins amid energy costs? Real estate and utilities are now the safe havens. Tech remains under pressure on rate concerns. The long weekend adds tail risk.</p>
+      <p className="xs" style={{color:"#6b7280",marginTop:".75rem",fontStyle:"italic"}}>No buy or sell calls. No position advice. This is market context only.</p>
+    </div>
+  </>;
+}
+
+/* ─── MAIN ─── */
+function App() {
+  const [tab, setTab] = useState(0);
+  const panels = [OpeningBrief, GlobalContext, USLevels, BondsRates, Sectors, CommoditiesCrypto, News, Verdict];
+  const Panel = panels[tab];
+  return <div style={{padding:"1rem",maxWidth:"100%"}}>
+    <div style={{textAlign:"center",marginBottom:"1rem"}}>
+      <h1 style={{fontSize:"1.25rem",fontWeight:700,color:"#fff",letterSpacing:"-.01em"}}>🇺🇸 US Market Briefing — Full Report</h1>
+      <p className="xs dim" style={{marginTop:".25rem"}}>Data as of close: Wednesday, 02 April 2026 &middot; Report generated: 05 April 2026 EST</p>
+    </div>
+    <div className="tabs">
+      {TABS.map((t,i)=><button key={t} className={`tab-btn ${i===tab?"tab-btn-active":"tab-btn-inactive"}`} onClick={()=>setTab(i)}>{t}</button>)}
+    </div>
+    <div className="panel"><Panel/></div>
+    <div className="footer">
+      <p className="xs" style={{color:"#4b5563"}}>Sources: TradingView &middot; TheStreet &middot; CNBC &middot; CME FedWatch &middot; NYSE &middot; Yahoo Finance &middot; Bloomberg &middot; US Treasury</p>
+      <p className="xs" style={{color:"#4b5563",marginTop:".75rem"}}>⚠️ This briefing is for education and market awareness only. Not for trading or investment decisions. Consult a licensed financial advisor before acting on any information shown here.</p>
+    </div>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
